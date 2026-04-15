@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculateur d'aides familiales – Québec 2025-2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:   #F5EFE4;
+      --cream2:  #EDE5D6;
+      --forest:  #163028;
+      --forest2: #1F4838;
+      --gold:    #C89A2C;
+      --gold-lt: #E8D098;
+      --gold-bg: #FEF8EC;
+      --green-lt:#EEF5F0;
+      --border:  #EBE4D8;
+      --text:    #1A1A1A;
+      --muted:   #7A8A83;
+      --hint:    #9AA8A2;
+      --min:     #B0B8B4;
+      --card-sh: 0 8px 48px rgba(22,48,40,.10), 0 1px 0 #EBE4D8;
+    }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: linear-gradient(160deg, var(--cream) 0%, var(--cream2) 100%);
+      min-height: 100vh;
+      color: var(--text);
+    }
+
+    /* ── Wrapper ── */
+    .wrap {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 32px 16px 64px;
+    }
+
+    /* ── Header ── */
+    .header { text-align: center; margin-bottom: 36px; }
+
+    .badge {
+      display: inline-block;
+      background: var(--forest);
+      color: var(--gold);
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 2.5px; text-transform: uppercase;
+      padding: 6px 18px; border-radius: 100px;
+      margin-bottom: 18px;
+    }
+
+    .header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(34px, 7vw, 58px);
+      font-weight: 700; color: var(--forest);
+      line-height: 1.1; margin-bottom: 14px;
+    }
+
+    .header p {
+      color: var(--muted); font-size: 15px;
+      max-width: 400px; margin: 0 auto; line-height: 1.65;
+    }
+
+    /* ── Progress bar ── */
+    .progress {
+      display: flex; align-items: flex-start;
+      justify-content: center;
+      max-width: 380px; margin: 0 auto 28px;
+    }
+
+    .prog-step { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+
+    .prog-dot {
+      width: 38px; height: 38px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700;
+      transition: all .35s cubic-bezier(.4,0,.2,1);
+      position: relative; z-index: 1;
+    }
+    .prog-dot.done   { background: var(--gold);   color: #fff; box-shadow: 0 0 0 4px var(--cream), 0 0 0 5px #C89A2C44; }
+    .prog-dot.active { background: var(--forest); color: #fff; box-shadow: 0 0 0 4px var(--cream), 0 0 0 5px #16302844; }
+    .prog-dot.idle   { background: #DDD5C8; color: #A09080; }
+
+    .prog-lbl { font-size: 11px; font-weight: 600; letter-spacing: .5px; transition: color .3s; }
+    .prog-lbl.done   { color: var(--gold); }
+    .prog-lbl.active { color: var(--forest); }
+    .prog-lbl.idle   { color: #B0A898; }
+
+    .prog-line {
+      flex: 1; height: 2px; margin-top: 18px; z-index: 0;
+      transition: background .35s;
+    }
+    .prog-line.done { background: var(--gold); }
+    .prog-line.idle { background: #DDD5C8; }
+
+    /* ── Card ── */
+    .card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 30px 26px;
+      box-shadow: var(--card-sh);
+      border: 1px solid #F0EBE2;
+      animation: slideUp .4s cubic-bezier(.4,0,.2,1) both;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px; font-weight: 700;
+      color: var(--forest); margin-bottom: 6px;
+    }
+
+    .card-desc {
+      color: var(--muted); font-size: 14px;
+      margin-bottom: 26px; line-height: 1.6;
+    }
+
+    /* ── Labels & Inputs ── */
+    label.lbl {
+      display: block;
+      font-size: 13px; font-weight: 600;
+      color: var(--forest); margin-bottom: 9px; letter-spacing: .2px;
+    }
+
+    .field { margin-bottom: 22px; }
+
+    input[type=text], input[type=number], input[type=email], input[type=tel] {
+      width: 100%;
+      padding: 15px 16px;
+      border: 2px solid var(--border); border-radius: 14px;
+      font-size: 16px; font-family: 'DM Sans', sans-serif;
+      color: var(--text); background: #FDFAF6;
+      outline: none;
+      transition: border-color .2s, background .2s;
+      -webkit-appearance: none; appearance: none;
+    }
+
+    input:focus { border-color: var(--forest); background: #fff; }
+    input::placeholder { color: #C0B8B0; }
+
+    /* ── Radio cards ── */
+    .radio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 22px; }
+
+    .radio-card {
+      padding: 18px 14px;
+      border: 2px solid var(--border); border-radius: 16px;
+      cursor: pointer; text-align: center; background: #FDFAF6;
+      transition: all .2s; user-select: none;
+    }
+    .radio-card:hover { border-color: var(--forest); }
+    .radio-card.sel   { border-color: var(--forest); background: var(--green-lt); }
+
+    .radio-icon { font-size: 30px; margin-bottom: 8px; }
+    .radio-lbl  { font-size: 13px; font-weight: 600; color: var(--forest); line-height: 1.35; }
+
+    /* ── Counter ── */
+    .counter { display: flex; align-items: center; gap: 18px; }
+
+    .ctr-btn {
+      width: 46px; height: 46px; border-radius: 50%;
+      border: 2px solid var(--border); background: #fff;
+      font-size: 24px; line-height: 1; cursor: pointer;
+      color: var(--forest); font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .2s;
+    }
+    .ctr-btn:hover { border-color: var(--forest); background: var(--green-lt); }
+
+    .ctr-val {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 36px; font-weight: 700;
+      color: var(--forest); min-width: 36px; text-align: center;
+    }
+
+    /* ── Enfant rows ── */
+    .enfant-row {
+      background: #F8F3EA; border-radius: 16px;
+      padding: 16px; margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .enfant-title {
+      font-size: 11px; font-weight: 700;
+      color: #8A7A68; text-transform: uppercase;
+      letter-spacing: 1.5px; margin-bottom: 12px;
+    }
+
+    .enfant-flex { display: flex; gap: 12px; align-items: flex-end; }
+    .enfant-flex > .age-wrap { flex: 1; }
+
+    .check-wrap {
+      display: flex; align-items: center; gap: 9px;
+      padding: 13px 14px;
+      border: 2px solid var(--border); border-radius: 12px;
+      cursor: pointer; background: #FDFAF6;
+      transition: all .2s; flex-shrink: 0; user-select: none;
+    }
+    .check-wrap:hover { border-color: var(--gold); }
+    .check-wrap.on    { border-color: var(--gold); background: var(--gold-bg); }
+
+    .checkbox {
+      width: 20px; height: 20px;
+      border: 2px solid #D0C8BB; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      background: #fff; transition: all .2s; flex-shrink: 0;
+    }
+    .checkbox.on { background: var(--gold); border-color: var(--gold); }
+    .checkbox.on::after { content: '✓'; color: #fff; font-size: 12px; font-weight: 800; }
+    .check-lbl { font-size: 12px; font-weight: 600; color: #7A6A5A; white-space: nowrap; }
+
+    /* ── Toggle ── */
+    .toggle-group { display: flex; gap: 10px; }
+
+    .toggle-btn {
+      flex: 1; padding: 14px;
+      border: 2px solid var(--border); border-radius: 12px;
+      background: #FDFAF6; font-size: 15px; font-weight: 600;
+      cursor: pointer; color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      transition: all .2s;
+    }
+    .toggle-btn:hover { border-color: var(--forest); }
+    .toggle-btn.on { border-color: var(--forest); background: var(--green-lt); color: var(--forest); }
+
+    /* ── Info box ── */
+    .info-box {
+      background: var(--green-lt);
+      border-left: 3px solid var(--forest);
+      border-radius: 0 12px 12px 0;
+      padding: 12px 16px;
+      font-size: 13px; color: #2A5A44;
+      line-height: 1.6;
+    }
+
+    /* ── Hint ── */
+    .hint { font-size: 12px; color: var(--hint); margin-top: 6px; line-height: 1.5; }
+
+    /* ── Buttons ── */
+    .btn-primary {
+      width: 100%; padding: 18px;
+      background: var(--forest); color: #fff;
+      border: none; border-radius: 16px;
+      font-size: 16px; font-weight: 700;
+      cursor: pointer; font-family: 'DM Sans', sans-serif;
+      transition: all .25s; letter-spacing: .3px;
+      margin-top: 8px;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--forest2);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(22,48,40,.22);
+    }
+    .btn-primary:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+    .btn-back {
+      background: none; border: none;
+      color: var(--hint); font-size: 14px; font-weight: 600;
+      cursor: pointer; margin-bottom: 18px;
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: 'DM Sans', sans-serif;
+      padding: 0; transition: color .2s;
+    }
+    .btn-back:hover { color: var(--forest); }
+
+    .btn-restart {
+      display: block; width: 100%; max-width: 560px; margin: 18px auto 0;
+      padding: 14px; background: none;
+      border: 2px solid #DDD5C8; border-radius: 14px;
+      font-size: 14px; font-weight: 600;
+      color: #8A9A93; cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all .2s; text-align: center;
+    }
+    .btn-restart:hover { border-color: var(--forest); color: var(--forest); }
+
+    /* ── Two-col form grid ── */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 22px; }
+
+    /* ── Results ── */
+    .res-header { text-align: center; margin-bottom: 22px; animation: slideUp .3s both; }
+    .res-header h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(26px, 5vw, 42px); font-weight: 700;
+      color: var(--forest); margin: 10px 0 8px;
+    }
+    .res-header p { color: var(--muted); font-size: 15px; }
+
+    .res-total {
+      background: var(--forest);
+      border-radius: 24px; padding: 32px 26px;
+      text-align: center; margin-bottom: 14px;
+      animation: slideUp .4s both;
+    }
+    .res-total-lbl {
+      color: #7DAA8E; font-size: 11px; font-weight: 700;
+      letter-spacing: 2.5px; text-transform: uppercase; margin-bottom: 10px;
+    }
+    .res-total-amt {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(52px, 11vw, 76px);
+      font-weight: 700; color: var(--gold); line-height: 1; margin-bottom: 6px;
+    }
+    .res-total-mo { color: #7DAA8E; font-size: 16px; font-weight: 500; }
+
+    .res-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 12px; margin-bottom: 14px;
+    }
+
+    .res-card {
+      background: #fff; border-radius: 18px; padding: 20px 16px;
+      border: 1px solid #F0EBE2;
+      box-shadow: 0 3px 16px rgba(22,48,40,.07);
+      animation: slideUp .5s both;
+    }
+    .res-card.wide { grid-column: span 2; }
+
+    .res-icon  { font-size: 26px; margin-bottom: 9px; }
+    .res-ttl   { font-size: 10px; font-weight: 700; color: #9AA8A2; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 5px; }
+    .res-amt   { font-family: 'Cormorant Garamond', serif; font-size: 30px; font-weight: 700; color: var(--forest); }
+    .res-sub   { font-size: 12px; color: #B0B8B4; margin-top: 3px; line-height: 1.4; }
+
+    .callout {
+      background: var(--gold-bg); border: 1px solid var(--gold-lt);
+      border-radius: 18px; padding: 20px;
+      margin-bottom: 14px; animation: slideUp .6s both;
+    }
+    .callout-ttl { font-size: 11px; font-weight: 700; color: #8A6018; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px; }
+    .callout p   { font-size: 14px; color: #6A4808; line-height: 1.65; }
+
+    .disclaimer {
+      font-size: 11.5px; color: var(--min);
+      text-align: center; line-height: 1.7; margin-top: 14px;
+    }
+
+    /* ── Hidden helper ── */
+    .hidden { display: none !important; }
+
+    /* ── Responsive ── */
+    @media (max-width: 420px) {
+      .res-grid { grid-template-columns: 1fr; }
+      .res-card.wide { grid-column: span 1; }
+      .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap" id="app">
+
+  <!-- ════ HEADER ════ -->
+  <div class="header">
+    <div class="badge">Québec · Canada · 2025–2026</div>
+    <h1>Calculateur<br />d'aides familiales</h1>
+    <p>Découvrez en 2 minutes le total des allocations et subventions auxquelles votre famille a droit.</p>
+  </div>
+
+  <!-- ════ PROGRESS BAR ════ -->
+  <div class="progress" id="progress-bar">
+    <div class="prog-step">
+      <div class="prog-dot active" id="dot-1">1</div>
+      <span class="prog-lbl active" id="lbl-1">Famille</span>
+    </div>
+    <div class="prog-line idle" id="line-1"></div>
+    <div class="prog-step">
+      <div class="prog-dot idle" id="dot-2">2</div>
+      <span class="prog-lbl idle" id="lbl-2">Épargne</span>
+    </div>
+    <div class="prog-line idle" id="line-2"></div>
+    <div class="prog-step">
+      <div class="prog-dot idle" id="dot-3">3</div>
+      <span class="prog-lbl idle" id="lbl-3">Contact</span>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════
+       ÉTAPE 1 – Situation familiale
+  ════════════════════════════════ -->
+  <div class="card" id="step-1">
+    <h2 class="card-title">Votre famille</h2>
+    <p class="card-desc">Ces données nous permettent d'appliquer les bons barèmes gouvernementaux.</p>
+
+    <label class="lbl">Type de famille</label>
+    <div class="radio-grid">
+      <div class="radio-card" id="rc-parent" onclick="selectFamily('parent_seul')">
+        <div class="radio-icon">👤</div>
+        <div class="radio-lbl">Parent seul</div>
+      </div>
+      <div class="radio-card" id="rc-conjoint" onclick="selectFamily('conjoint')">
+        <div class="radio-icon">👫</div>
+        <div class="radio-lbl">Conjoint de fait / Marié(e)</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="revenu_familial_brut">Revenu familial brut annuel ($)</label>
+      <input type="number" id="revenu_familial_brut" name="revenu_familial_brut" inputmode="numeric" placeholder="ex. 75 000" oninput="checkStep1()" />
+      <p class="hint">Pour un couple, additionnez les deux revenus bruts.</p>
+    </div>
+
+    <div class="field">
+      <label class="lbl">Nombre d'enfants (moins de 18 ans)</label>
+      <div class="counter">
+        <button class="ctr-btn" onclick="changeNbEnfants(-1)">−</button>
+        <span class="ctr-val" id="nb-display">1</span>
+        <button class="ctr-btn" onclick="changeNbEnfants(1)">+</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="lbl">Détails de chaque enfant</label>
+      <div id="enfants-container"></div>
+    </div>
+
+    <button class="btn-primary" id="btn-step1" disabled onclick="goTo(2)">Continuer →</button>
+  </div>
+
+  <!-- ════════════════════════════════
+       ÉTAPE 2 – Épargne
+  ════════════════════════════════ -->
+  <div class="card hidden" id="step-2">
+    <button class="btn-back" onclick="goTo(1)">← Retour</button>
+    <h2 class="card-title">Votre épargne</h2>
+    <p class="card-desc">Ces informations nous permettent de calculer vos subventions REEE et compléter votre profil.</p>
+
+    <div class="field">
+      <label class="lbl" for="cotisation_reer_celiapp_annuelle">Cotisations annuelles REER / CELIAPP ($)</label>
+      <input type="number" id="cotisation_reer_celiapp_annuelle" name="cotisation_reer_celiapp_annuelle" inputmode="numeric" placeholder="ex. 5 000   (inscrivez 0 si aucune)" />
+    </div>
+
+    <div class="field">
+      <label class="lbl">Avez-vous un REEE ouvert pour vos enfants?</label>
+      <div class="toggle-group">
+        <button class="toggle-btn" id="reee-oui" onclick="selectReee('oui')">✅&nbsp; Oui, j'en ai un</button>
+        <button class="toggle-btn" id="reee-non" onclick="selectReee('non')">❌&nbsp; Non</button>
+      </div>
+    </div>
+
+    <div id="reee-amount-wrap" class="hidden">
+      <div class="field">
+        <label class="lbl" for="cotisation_reee_annuelle">Cotisation annuelle totale dans le(s) REEE ($)</label>
+        <input type="number" id="cotisation_reee_annuelle" name="cotisation_reee_annuelle" inputmode="numeric" placeholder="ex. 2 500" oninput="checkStep2()" />
+        <div class="info-box" style="margin-top:12px;">
+          💡 La cotisation optimale est de <strong>2 500 $/enfant·an</strong> pour maximiser les subventions gouvernementales (750 $·enfant·an garanti).
+        </div>
+      </div>
+    </div>
+
+    <div id="reee-info-non" class="info-box hidden" style="margin-bottom:20px;">
+      💡 Un REEE ouvert donne accès à <strong>jusqu'à 750 $ de subventions gratuites par enfant chaque année</strong> — sans risque, garanti par le gouvernement.
+    </div>
+
+    <button class="btn-primary" id="btn-step2" disabled onclick="goTo(3)">Continuer →</button>
+  </div>
+
+  <!-- ════════════════════════════════
+       ÉTAPE 3 – Coordonnées
+  ════════════════════════════════ -->
+  <div class="card hidden" id="step-3">
+    <button class="btn-back" onclick="goTo(2)">← Retour</button>
+    <h2 class="card-title">Dernière étape !</h2>
+    <p class="card-desc">Entrez vos coordonnées pour voir votre rapport personnalisé gratuit.</p>
+
+    <div class="two-col">
+      <div>
+        <label class="lbl" for="prenom">Prénom</label>
+        <input type="text" id="prenom" name="prenom" placeholder="Marie" oninput="checkStep3()" />
+      </div>
+      <div>
+        <label class="lbl" for="nom">Nom</label>
+        <input type="text" id="nom" name="nom" placeholder="Tremblay" oninput="checkStep3()" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="email">Adresse courriel</label>
+      <input type="email" id="email" name="email" inputmode="email" placeholder="marie@exemple.com" oninput="checkStep3()" />
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="telephone">Téléphone <span style="color:var(--hint);font-weight:400;">(optionnel)</span></label>
+      <input type="tel" id="telephone" name="telephone" inputmode="tel" placeholder="514 555-1234" />
+    </div>
+
+    <p class="hint" style="margin-bottom:18px;">🔒 Vos informations sont 100 % confidentielles et ne sont jamais vendues à des tiers.</p>
+
+    <button class="btn-primary" id="btn-step3" disabled onclick="submitForm()">🎯&nbsp; Voir mes résultats gratuits</button>
+  </div>
+
+  <!-- ════════════════════════════════
+       ÉTAPE 4 – Résultats
+  ════════════════════════════════ -->
+  <div id="step-4" class="hidden">
+
+    <div class="res-header">
+      <div class="badge">Votre rapport · 2025–2026</div>
+      <h2 id="res-greeting">Félicitations !</h2>
+      <p>Voici le total des aides gouvernementales auxquelles vous avez droit.</p>
+    </div>
+
+    <div class="res-total">
+      <div class="res-total-lbl">Total allocations familiales · par année</div>
+      <div class="res-total-amt" id="res-total-amt">—</div>
+      <div class="res-total-mo" id="res-total-mo">—</div>
+    </div>
+
+    <div class="res-grid">
+      <div class="res-card">
+        <div class="res-icon">🇨🇦</div>
+        <div class="res-ttl">ACE · Fédéral</div>
+        <div class="res-amt" id="res-ace">—</div>
+        <div class="res-sub">Allocation canadienne<br>pour enfants</div>
+      </div>
+      <div class="res-card">
+        <div class="res-icon">🔵</div>
+        <div class="res-ttl">Allocation · Québec</div>
+        <div class="res-amt" id="res-prov">—</div>
+        <div class="res-sub">Retraite Québec 2026</div>
+      </div>
+      <div class="res-card wide hidden" id="res-reee-card">
+        <div class="res-icon">🎓</div>
+        <div class="res-ttl">Subventions REEE · par année</div>
+        <div class="res-amt" id="res-reee">—</div>
+        <div class="res-sub" id="res-reee-detail" style="font-size:13px;">—</div>
+      </div>
+    </div>
+
+    <div class="callout hidden" id="callout-reee-gap">
+      <div class="callout-ttl">💡 Opportunité détectée – REEE</div>
+      <p id="callout-reee-gap-txt"></p>
+    </div>
+
+    <div class="callout hidden" id="callout-reee-closed">
+      <div class="callout-ttl">🎓 REEE non encore ouvert</div>
+      <p id="callout-reee-closed-txt"></p>
+    </div>
+
+    <div class="callout hidden" id="callout-bec">
+      <div class="callout-ttl">🌟 Bon d'études canadien (BEC)</div>
+      <p>Selon votre revenu, vos enfants pourraient être admissibles au Bon d'études canadien — une aide supplémentaire pouvant aller jusqu'à <strong>2 000 $/enfant</strong>, sans même avoir à cotiser.</p>
+    </div>
+
+    <p class="disclaimer">
+      * Ces estimations sont calculées à partir de votre revenu brut déclaré. Les gouvernements utilisent le revenu familial net rajusté, ce qui peut faire légèrement varier les montants réels. Ces chiffres sont fournis à titre informatif uniquement et ne constituent pas un avis financier professionnel.
+    </p>
+
+    <button class="btn-restart" onclick="restartForm()">↺&nbsp; Recommencer le calcul</button>
+  </div>
+
+</div><!-- /wrap -->
+
+<script>
+// ─────────────────────────────────────────────────────────
+// ⚙️  CONFIG — Remplacez par votre URL webhook GHL
+// ─────────────────────────────────────────────────────────
+const WEBHOOK_URL = "https://services.leadconnectorhq.com/hooks/efkpsCi88xsnw3sWiruZ/webhook-trigger/35c7a7d6-a58f-4e9d-89f2-2810bc700489";
+
+// ─────────────────────────────────────────────────────────
+// 📦 STATE
+// ─────────────────────────────────────────────────────────
+const state = {
+  type_famille: "",
+  revenu_familial_brut: "",
+  nombre_enfants: 1,
+  enfants: [{ age: "", handicap: false }],
+  cotisation_reer_celiapp_annuelle: "",
+  reee_ouvert: "",
+  cotisation_reee_annuelle: "",
+  prenom: "",
+  nom: "",
+  email: "",
+  telephone: "",
+};
+
+// ─────────────────────────────────────────────────────────
+// 🧮 CALCULS
+// ─────────────────────────────────────────────────────────
+function calcACE(revenu, enfants) {
+  if (!enfants.length) return 0;
+  const SEUIL1 = 37487, SEUIL2 = 81222;
+  const r1 = [0, 0.07, 0.135, 0.19, 0.23, 0.27];
+  const r2 = [0, 0.032, 0.057, 0.08, 0.095, 0.11];
+  const idx = Math.min(enfants.length, 5);
+  let max = 0;
+  enfants.forEach(e => {
+    let a = e.age < 6 ? 7997 : e.age <= 17 ? 6748 : 0;
+    if (e.handicap) a += 3411;
+    max += a;
+  });
+  let red = 0;
+  if (revenu > SEUIL1) {
+    red += Math.min(revenu - SEUIL1, SEUIL2 - SEUIL1) * r1[idx];
+    if (revenu > SEUIL2) red += (revenu - SEUIL2) * r2[idx];
+  }
+  return Math.max(0, max - red);
+}
+
+function calcProvincial(revenu, enfants, mono) {
+  const seuil = mono ? 44000 : 60000;
+  const kids = enfants.filter(e => e.age >= 0 && e.age < 18);
+  const n = kids.length;
+  if (!n) return 0;
+  const totalMax = n * 3068 + (mono ? 1077 : 0);
+  const red = Math.max(0, (revenu - seuil) * 0.04);
+  let base = Math.max(n * 1221, totalMax - red);
+  kids.forEach(e => {
+    if (e.age >= 4 && e.age <= 16) base += 127;
+    if (e.handicap) base += 2892;
+  });
+  return base;
+}
+
+function calcREEE(enfants, cotTotal) {
+  const n = enfants.length;
+  if (!n || !cotTotal) return { scee: 0, iqee: 0, total: 0, optimal: n * 2500 };
+  const subv = Math.min(cotTotal / n, 2500);
+  return {
+    scee: subv * 0.20 * n,
+    iqee: subv * 0.10 * n,
+    total: subv * 0.30 * n,
+    optimal: n * 2500,
+  };
+}
+
+// ─────────────────────────────────────────────────────────
+// 💰 FORMATAGE
+// ─────────────────────────────────────────────────────────
+function cad(n) {
+  return new Intl.NumberFormat("fr-CA", {
+    style: "currency", currency: "CAD",
+    minimumFractionDigits: 0, maximumFractionDigits: 0
+  }).format(n);
+}
+
+// ─────────────────────────────────────────────────────────
+// 🎨 RENDU DES ENFANTS
+// ─────────────────────────────────────────────────────────
+function renderEnfants() {
+  const container = document.getElementById("enfants-container");
+  container.innerHTML = "";
+  state.enfants.forEach((e, i) => {
+    const div = document.createElement("div");
+    div.className = "enfant-row";
+    div.id = `enfant-row-${i}`;
+    div.innerHTML = `
+      <div class="enfant-title">Enfant ${i + 1}</div>
+      <div class="enfant-flex">
+        <div class="age-wrap">
+          <input
+            type="number" inputmode="numeric"
+            id="enfant_${i+1}_age"
+            name="enfant_${i+1}_age"
+            placeholder="Âge (0–17)"
+            min="0" max="17"
+            value="${e.age}"
+            oninput="updateEnfantAge(${i}, this.value)"
+            style="margin-bottom:0;"
+          />
+        </div>
+        <div class="check-wrap ${e.handicap ? 'on' : ''}" id="checkwrap-${i}" onclick="toggleHandicap(${i})">
+          <div class="checkbox ${e.handicap ? 'on' : ''}" id="checkbox-${i}"></div>
+          <span class="check-lbl">Handicapé(e)</span>
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function updateEnfantAge(i, val) {
+  state.enfants[i].age = val;
+  checkStep1();
+}
+
+function toggleHandicap(i) {
+  state.enfants[i].handicap = !state.enfants[i].handicap;
+  const wrap = document.getElementById(`checkwrap-${i}`);
+  const box  = document.getElementById(`checkbox-${i}`);
+  wrap.classList.toggle("on", state.enfants[i].handicap);
+  box.classList.toggle("on", state.enfants[i].handicap);
+}
+
+// ─────────────────────────────────────────────────────────
+// 🔢 COMPTEUR ENFANTS
+// ─────────────────────────────────────────────────────────
+function changeNbEnfants(delta) {
+  const n = Math.min(8, Math.max(1, state.nombre_enfants + delta));
+  state.nombre_enfants = n;
+  const arr = [];
+  for (let i = 0; i < n; i++) arr.push(state.enfants[i] || { age: "", handicap: false });
+  state.enfants = arr;
+  document.getElementById("nb-display").textContent = n;
+  renderEnfants();
+  checkStep1();
+}
+
+// ─────────────────────────────────────────────────────────
+// 🏠 SÉLECTION FAMILLE
+// ─────────────────────────────────────────────────────────
+function selectFamily(val) {
+  state.type_famille = val;
+  document.getElementById("rc-parent").classList.toggle("sel", val === "parent_seul");
+  document.getElementById("rc-conjoint").classList.toggle("sel", val === "conjoint");
+  checkStep1();
+}
+
+// ─────────────────────────────────────────────────────────
+// 📚 REEE TOGGLE
+// ─────────────────────────────────────────────────────────
+function selectReee(val) {
+  state.reee_ouvert = val;
+  document.getElementById("reee-oui").classList.toggle("on", val === "oui");
+  document.getElementById("reee-non").classList.toggle("on", val === "non");
+  document.getElementById("reee-amount-wrap").classList.toggle("hidden", val !== "oui");
+  document.getElementById("reee-info-non").classList.toggle("hidden", val !== "non");
+  if (val === "non") state.cotisation_reee_annuelle = "";
+  checkStep2();
+}
+
+// ─────────────────────────────────────────────────────────
+// ✅ VALIDATIONS
+// ─────────────────────────────────────────────────────────
+function checkStep1() {
+  state.revenu_familial_brut = document.getElementById("revenu_familial_brut").value;
+  const ok = state.type_famille &&
+    state.revenu_familial_brut !== "" &&
+    state.enfants.every(e => e.age !== "");
+  document.getElementById("btn-step1").disabled = !ok;
+}
+
+function checkStep2() {
+  state.cotisation_reee_annuelle = (document.getElementById("cotisation_reee_annuelle") || {}).value || "";
+  const ok = state.reee_ouvert &&
+    (state.reee_ouvert === "non" || state.cotisation_reee_annuelle !== "");
+  document.getElementById("btn-step2").disabled = !ok;
+}
+
+function checkStep3() {
+  state.prenom = document.getElementById("prenom").value;
+  state.nom    = document.getElementById("nom").value;
+  state.email  = document.getElementById("email").value;
+  const ok = state.prenom && state.nom && state.email;
+  document.getElementById("btn-step3").disabled = !ok;
+}
+
+// ─────────────────────────────────────────────────────────
+// 🚦 NAVIGATION
+// ─────────────────────────────────────────────────────────
+function goTo(step) {
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById(`step-${i}`);
+    if (el) el.classList.toggle("hidden", i !== step);
+  }
+  document.getElementById("progress-bar").classList.toggle("hidden", step === 4);
+  updateProgress(step);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function updateProgress(current) {
+  [1, 2, 3].forEach(n => {
+    const dot = document.getElementById(`dot-${n}`);
+    const lbl = document.getElementById(`lbl-${n}`);
+    const isDone   = current > n;
+    const isActive = current === n;
+    dot.className = `prog-dot ${isDone ? "done" : isActive ? "active" : "idle"}`;
+    dot.textContent = isDone ? "✓" : n;
+    lbl.className = `prog-lbl ${isDone ? "done" : isActive ? "active" : "idle"}`;
+  });
+  [1, 2].forEach(n => {
+    const line = document.getElementById(`line-${n}`);
+    line.className = `prog-line ${current > n ? "done" : "idle"}`;
+  });
+}
+
+// ─────────────────────────────────────────────────────────
+// 📤 SOUMISSION
+// ─────────────────────────────────────────────────────────
+async function submitForm() {
+  state.cotisation_reer_celiapp_annuelle = document.getElementById("cotisation_reer_celiapp_annuelle").value;
+  state.telephone = document.getElementById("telephone").value;
+
+  const btn = document.getElementById("btn-step3");
+  btn.disabled = true;
+  btn.textContent = "⏳  Calcul en cours…";
+
+  // ── Calculs ──
+  const rev     = parseFloat(state.revenu_familial_brut) || 0;
+  const mono    = state.type_famille === "parent_seul";
+  const kids    = state.enfants.map(e => ({ age: parseInt(e.age) || 0, handicap: e.handicap }));
+  const ace     = calcACE(rev, kids);
+  const prov    = calcProvincial(rev, kids, mono);
+  const cotReee = state.reee_ouvert === "oui" ? parseFloat(state.cotisation_reee_annuelle) || 0 : 0;
+  const reee    = calcREEE(kids, cotReee);
+  const total   = ace + prov;
+
+  // ── Payload ──
+  const payload = {
+    prenom:    state.prenom,
+    nom:       state.nom,
+    email:     state.email,
+    telephone: state.telephone,
+    type_famille:         state.type_famille,
+    revenu_familial_brut: state.revenu_familial_brut,
+    nombre_enfants:       String(state.nombre_enfants),
+    ...state.enfants.reduce((a, e, i) => ({
+      ...a,
+      [`enfant_${i+1}_age`]:      String(e.age),
+      [`enfant_${i+1}_handicap`]: e.handicap ? "oui" : "non",
+    }), {}),
+    cotisation_reer_celiapp_annuelle: state.cotisation_reer_celiapp_annuelle || "0",
+    reee_ouvert:              state.reee_ouvert,
+    cotisation_reee_annuelle: state.cotisation_reee_annuelle || "0",
+    resultat_ace_federal_annuel:         String(Math.round(ace)),
+    resultat_ace_federal_mensuel:        String(Math.round(ace / 12)),
+    resultat_allocation_quebec_annuelle: String(Math.round(prov)),
+    resultat_subventions_reee_annuelles: String(Math.round(reee.total)),
+    resultat_total_aides_annuel:         String(Math.round(total)),
+    source: "Calculateur Allocations Familiales",
+  };
+
+  // ── Envoi GHL Webhook Entrant ──
+  // Méthode 1 : fetch JSON (fonctionne si pas de blocage CORS)
+  // Méthode 2 : iframe form POST silencieux (fallback universel)
+  if (WEBHOOK_URL && WEBHOOK_URL !== "VOTRE_URL_WEBHOOK_GHL") {
+    let success = false;
+    try {
+      const res = await fetch(WEBHOOK_URL, {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify(payload),
+      });
+      if (res.ok) success = true;
+    } catch (_) {}
+
+    if (!success) {
+      // Fallback : form POST via iframe caché — passe toujours, tous navigateurs
+      try {
+        const iframe = document.createElement("iframe");
+        iframe.name  = "_ghl_frame";
+        iframe.style.cssText = "display:none;width:0;height:0;border:0;";
+        document.body.appendChild(iframe);
+
+        const form = document.createElement("form");
+        form.method  = "POST";
+        form.action  = WEBHOOK_URL;
+        form.target  = "_ghl_frame";
+        form.enctype = "application/x-www-form-urlencoded";
+        form.style.display = "none";
+
+        Object.entries(payload).forEach(([k, v]) => {
+          const inp = document.createElement("input");
+          inp.type  = "hidden";
+          inp.name  = k;
+          inp.value = v != null ? v : "";
+          form.appendChild(inp);
+        });
+
+        document.body.appendChild(form);
+        form.submit();
+
+        setTimeout(() => {
+          try { document.body.removeChild(form); document.body.removeChild(iframe); } catch(_) {}
+        }, 4000);
+      } catch (e2) {
+        console.error("Webhook fallback error:", e2);
+      }
+    }
+  }
+
+  showResults({ ace, prov, reee, total });
+  goTo(4);
+}
+
+// ─────────────────────────────────────────────────────────
+// 📊 AFFICHAGE DES RÉSULTATS
+// ─────────────────────────────────────────────────────────
+function showResults({ ace, prov, reee, total }) {
+  const rev = parseFloat(state.revenu_familial_brut) || 0;
+  const n   = state.nombre_enfants;
+  const cotReee = parseFloat(state.cotisation_reee_annuelle) || 0;
+
+  // Greeting
+  document.getElementById("res-greeting").textContent = `Félicitations, ${state.prenom}\u00A0!`;
+
+  // Total
+  document.getElementById("res-total-amt").textContent = cad(total);
+  document.getElementById("res-total-mo").textContent  = `soit ${cad(total / 12)} par mois`;
+
+  // Cards
+  document.getElementById("res-ace").textContent  = cad(ace);
+  document.getElementById("res-prov").textContent = cad(prov);
+
+  // REEE
+  if (reee.total > 0) {
+    document.getElementById("res-reee-card").classList.remove("hidden");
+    document.getElementById("res-reee").textContent = cad(reee.total);
+    document.getElementById("res-reee-detail").textContent =
+      `SCEE fédérale ${cad(reee.scee)}  ·  IQEE Québec ${cad(reee.iqee)}`;
+  }
+
+  // Callout: REEE sous-optimal
+  if (state.reee_ouvert === "oui" && reee.optimal > cotReee) {
+    const el = document.getElementById("callout-reee-gap");
+    el.classList.remove("hidden");
+    document.getElementById("callout-reee-gap-txt").innerHTML =
+      `En maximisant vos cotisations REEE à <strong>${cad(reee.optimal)}/an</strong>` +
+      ` (vs ${cad(cotReee)} actuellement), vous pourriez obtenir <strong>${cad(reee.optimal * 0.30)}/an</strong>` +
+      ` en subventions gouvernementales garanties.`;
+  }
+
+  // Callout: REEE non ouvert
+  if (state.reee_ouvert === "non") {
+    const el = document.getElementById("callout-reee-closed");
+    el.classList.remove("hidden");
+    document.getElementById("callout-reee-closed-txt").innerHTML =
+      `En ouvrant un REEE dès aujourd'hui et en cotisant <strong>${cad(2500 * n)}/an</strong>,` +
+      ` vous pourriez recevoir jusqu'à <strong>${cad(2500 * n * 0.30)}/an</strong>` +
+      ` en subventions gratuites pour les études de vos enfants.`;
+  }
+
+  // Callout: BEC (bas revenus)
+  if (rev > 0 && rev < 50000) {
+    document.getElementById("callout-bec").classList.remove("hidden");
+  }
+}
+
+// ─────────────────────────────────────────────────────────
+// 🔄 RESET
+// ─────────────────────────────────────────────────────────
+function restartForm() {
+  // Reset state
+  state.type_famille = "";
+  state.revenu_familial_brut = "";
+  state.nombre_enfants = 1;
+  state.enfants = [{ age: "", handicap: false }];
+  state.cotisation_reer_celiapp_annuelle = "";
+  state.reee_ouvert = "";
+  state.cotisation_reee_annuelle = "";
+  state.prenom = ""; state.nom = "";
+  state.email = ""; state.telephone = "";
+
+  // Reset UI inputs
+  document.getElementById("revenu_familial_brut").value = "";
+  document.getElementById("nb-display").textContent = "1";
+  document.getElementById("cotisation_reer_celiapp_annuelle").value = "";
+  document.getElementById("prenom").value = "";
+  document.getElementById("nom").value = "";
+  document.getElementById("email").value = "";
+  document.getElementById("telephone").value = "";
+
+  // Reset radio cards
+  document.getElementById("rc-parent").classList.remove("sel");
+  document.getElementById("rc-conjoint").classList.remove("sel");
+
+  // Reset REEE
+  document.getElementById("reee-oui").classList.remove("on");
+  document.getElementById("reee-non").classList.remove("on");
+  document.getElementById("reee-amount-wrap").classList.add("hidden");
+  document.getElementById("reee-info-non").classList.add("hidden");
+  const cotReeeEl = document.getElementById("cotisation_reee_annuelle");
+  if (cotReeeEl) cotReeeEl.value = "";
+
+  // Reset result callouts
+  ["callout-reee-gap","callout-reee-closed","callout-bec","res-reee-card"].forEach(id => {
+    document.getElementById(id).classList.add("hidden");
+  });
+
+  // Reset buttons
+  document.getElementById("btn-step1").disabled = true;
+  document.getElementById("btn-step2").disabled = true;
+  document.getElementById("btn-step3").disabled = true;
+  document.getElementById("btn-step3").textContent = "🎯\u00A0 Voir mes résultats gratuits";
+
+  renderEnfants();
+  goTo(1);
+}
+
+// ─────────────────────────────────────────────────────────
+// 🚀 INIT
+// ─────────────────────────────────────────────────────────
+renderEnfants();
+</script>
+</body>
+</html>
