@@ -288,6 +288,97 @@
     /* ── Two-col form grid ── */
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 22px; }
 
+    /* ──────────────────────────────────────────
+       BLUR PREVIEW BOX (étape 3 — haut de page)
+    ────────────────────────────────────────── */
+    .blur-preview {
+      background: linear-gradient(135deg, var(--forest) 0%, var(--forest2) 100%);
+      border-radius: 18px;
+      padding: 22px 20px;
+      margin-bottom: 26px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .blur-preview::before {
+      content: '';
+      position: absolute;
+      top: -30px; right: -30px;
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      background: rgba(200,154,44,0.08);
+      pointer-events: none;
+    }
+
+    .blur-preview-eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #7DAA8E;
+      margin-bottom: 8px;
+    }
+
+    .blur-preview-label {
+      font-size: 13px;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 6px;
+    }
+
+    .blur-preview-amount {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(36px, 8vw, 52px);
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1;
+      filter: blur(10px);
+      user-select: none;
+      transition: filter 0.8s ease;
+      margin-bottom: 4px;
+    }
+
+    .blur-preview-sub {
+      font-size: 12px;
+      color: rgba(255,255,255,0.45);
+    }
+
+    .blur-preview-lock {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: rgba(255,255,255,0.5);
+      font-weight: 500;
+    }
+
+    /* ── SMS hint box ── */
+    .sms-hint {
+      font-size: 13px;
+      color: var(--forest);
+      background: var(--green-lt);
+      border: 1px solid rgba(22,48,40,0.2);
+      border-radius: 10px;
+      padding: 10px 13px;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    /* ── Consent & privacy mini-text ── */
+    .mini-consent {
+      font-size: 11.5px;
+      color: var(--min);
+      text-align: center;
+      line-height: 1.6;
+      margin-top: 10px;
+    }
+
     /* ── Results ── */
     .res-header { text-align: center; margin-bottom: 22px; animation: slideUp .3s both; }
     .res-header h2 {
@@ -469,6 +560,16 @@
   ════════════════════════════════ -->
   <div class="card hidden" id="step-3">
     <button class="btn-back" onclick="goTo(2)">← Retour</button>
+
+    <!-- ── RÉSULTAT FLOUTÉ ── -->
+    <div class="blur-preview">
+      <div class="blur-preview-eyebrow">Votre estimation · 2025–2026</div>
+      <div class="blur-preview-label">Total des aides familiales annuelles</div>
+      <div class="blur-preview-amount" id="blur-total">0 $</div>
+      <div class="blur-preview-sub">par année · basé sur vos réponses</div>
+      <div class="blur-preview-lock">🔒 Entrez vos coordonnées ci-dessous pour voir votre rapport complet</div>
+    </div>
+
     <h2 class="card-title">Dernière étape !</h2>
     <p class="card-desc">Entrez vos coordonnées pour voir votre rapport personnalisé gratuit.</p>
 
@@ -489,13 +590,19 @@
     </div>
 
     <div class="field">
-      <label class="lbl" for="telephone">Téléphone <span style="color:var(--hint);font-weight:400;">(optionnel)</span></label>
+      <label class="lbl" for="telephone">Téléphone</label>
       <input type="tel" id="telephone" name="telephone" inputmode="tel" placeholder="514 555-1234" />
+      <!-- ── MESSAGE SMS ── -->
+      <div class="sms-hint">
+        📱 Le rapport de vos résultats sera envoyé par message texte à ce numéro
+      </div>
     </div>
 
-    <p class="hint" style="margin-bottom:18px;">🔒 Vos informations sont 100 % confidentielles et ne sont jamais vendues à des tiers.</p>
-
     <button class="btn-primary" id="btn-step3" disabled onclick="submitForm()">🎯&nbsp; Voir mes résultats gratuits</button>
+
+    <!-- ── MESSAGES LÉGAUX / CONSENTEMENT ── -->
+    <p class="mini-consent">🔒 Vos informations sont 100 % confidentielles et ne sont jamais vendues à des tiers.</p>
+    <p class="mini-consent">En cliquant sur voir mes résultats, vous autorisez qu'un conseiller vous contacte par téléphone, courriel ou message texte.</p>
   </div>
 
   <!-- ════════════════════════════════
@@ -755,6 +862,20 @@ function checkStep3() {
 }
 
 // ─────────────────────────────────────────────────────────
+// 🔵 CALCUL APERÇU FLOUTÉ (affiché à l'étape 3)
+// ─────────────────────────────────────────────────────────
+function updateBlurPreview() {
+  const rev     = parseFloat(state.revenu_familial_brut) || 0;
+  const mono    = state.type_famille === "parent_seul";
+  const kids    = state.enfants.map(e => ({ age: parseInt(e.age) || 0, handicap: e.handicap }));
+  const ace     = calcACE(rev, kids);
+  const prov    = calcProvincial(rev, kids, mono);
+  const total   = ace + prov;
+
+  document.getElementById("blur-total").textContent = cad(total);
+}
+
+// ─────────────────────────────────────────────────────────
 // 🚦 NAVIGATION
 // ─────────────────────────────────────────────────────────
 function goTo(step) {
@@ -764,6 +885,12 @@ function goTo(step) {
   }
   document.getElementById("progress-bar").classList.toggle("hidden", step === 4);
   updateProgress(step);
+
+  // Mise à jour du montant flouté quand on arrive à l'étape 3
+  if (step === 3) {
+    updateBlurPreview();
+  }
+
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -830,8 +957,6 @@ async function submitForm() {
   };
 
   // ── Envoi GHL Webhook Entrant ──
-  // Méthode 1 : fetch JSON (fonctionne si pas de blocage CORS)
-  // Méthode 2 : iframe form POST silencieux (fallback universel)
   if (WEBHOOK_URL && WEBHOOK_URL !== "VOTRE_URL_WEBHOOK_GHL") {
     let success = false;
     try {
@@ -844,7 +969,6 @@ async function submitForm() {
     } catch (_) {}
 
     if (!success) {
-      // Fallback : form POST via iframe caché — passe toujours, tous navigateurs
       try {
         const iframe = document.createElement("iframe");
         iframe.name  = "_ghl_frame";
@@ -890,18 +1014,12 @@ function showResults({ ace, prov, reee, total }) {
   const n   = state.nombre_enfants;
   const cotReee = parseFloat(state.cotisation_reee_annuelle) || 0;
 
-  // Greeting
   document.getElementById("res-greeting").textContent = `Félicitations, ${state.prenom}\u00A0!`;
-
-  // Total
   document.getElementById("res-total-amt").textContent = cad(total);
   document.getElementById("res-total-mo").textContent  = `soit ${cad(total / 12)} par mois`;
-
-  // Cards
   document.getElementById("res-ace").textContent  = cad(ace);
   document.getElementById("res-prov").textContent = cad(prov);
 
-  // REEE
   if (reee.total > 0) {
     document.getElementById("res-reee-card").classList.remove("hidden");
     document.getElementById("res-reee").textContent = cad(reee.total);
@@ -909,7 +1027,6 @@ function showResults({ ace, prov, reee, total }) {
       `SCEE fédérale ${cad(reee.scee)}  ·  IQEE Québec ${cad(reee.iqee)}`;
   }
 
-  // Callout: REEE sous-optimal
   if (state.reee_ouvert === "oui" && reee.optimal > cotReee) {
     const el = document.getElementById("callout-reee-gap");
     el.classList.remove("hidden");
@@ -919,7 +1036,6 @@ function showResults({ ace, prov, reee, total }) {
       ` en subventions gouvernementales garanties.`;
   }
 
-  // Callout: REEE non ouvert
   if (state.reee_ouvert === "non") {
     const el = document.getElementById("callout-reee-closed");
     el.classList.remove("hidden");
@@ -929,7 +1045,6 @@ function showResults({ ace, prov, reee, total }) {
       ` en subventions gratuites pour les études de vos enfants.`;
   }
 
-  // Callout: BEC (bas revenus)
   if (rev > 0 && rev < 50000) {
     document.getElementById("callout-bec").classList.remove("hidden");
   }
@@ -939,7 +1054,6 @@ function showResults({ ace, prov, reee, total }) {
 // 🔄 RESET
 // ─────────────────────────────────────────────────────────
 function restartForm() {
-  // Reset state
   state.type_famille = "";
   state.revenu_familial_brut = "";
   state.nombre_enfants = 1;
@@ -950,7 +1064,6 @@ function restartForm() {
   state.prenom = ""; state.nom = "";
   state.email = ""; state.telephone = "";
 
-  // Reset UI inputs
   document.getElementById("revenu_familial_brut").value = "";
   document.getElementById("nb-display").textContent = "1";
   document.getElementById("cotisation_reer_celiapp_annuelle").value = "";
@@ -959,11 +1072,9 @@ function restartForm() {
   document.getElementById("email").value = "";
   document.getElementById("telephone").value = "";
 
-  // Reset radio cards
   document.getElementById("rc-parent").classList.remove("sel");
   document.getElementById("rc-conjoint").classList.remove("sel");
 
-  // Reset REEE
   document.getElementById("reee-oui").classList.remove("on");
   document.getElementById("reee-non").classList.remove("on");
   document.getElementById("reee-amount-wrap").classList.add("hidden");
@@ -971,16 +1082,17 @@ function restartForm() {
   const cotReeeEl = document.getElementById("cotisation_reee_annuelle");
   if (cotReeeEl) cotReeeEl.value = "";
 
-  // Reset result callouts
   ["callout-reee-gap","callout-reee-closed","callout-bec","res-reee-card"].forEach(id => {
     document.getElementById(id).classList.add("hidden");
   });
 
-  // Reset buttons
   document.getElementById("btn-step1").disabled = true;
   document.getElementById("btn-step2").disabled = true;
   document.getElementById("btn-step3").disabled = true;
   document.getElementById("btn-step3").textContent = "🎯\u00A0 Voir mes résultats gratuits";
+
+  // Reset blur
+  document.getElementById("blur-total").textContent = "0 $";
 
   renderEnfants();
   goTo(1);
